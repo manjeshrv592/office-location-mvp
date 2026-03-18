@@ -1,15 +1,33 @@
 "use client";
 
-import React, { useEffect, useRef, useCallback } from "react";
-import {
-  APIProvider,
-  Map,
-  AdvancedMarker,
-  InfoWindow,
-  useMap,
-  Pin,
-} from "@vis.gl/react-google-maps";
+import React, { useEffect } from "react";
+import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
+import "leaflet/dist/leaflet.css";
+import L from "leaflet";
 import type { Office } from "@/data/offices";
+
+// Fix for default Leaflet marker icons in React
+const defaultIcon = L.icon({
+  iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
+  iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
+  shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
+  iconSize: [25, 41],
+  iconAnchor: [12, 41],
+  popupAnchor: [1, -34],
+  tooltipAnchor: [16, -28],
+  shadowSize: [41, 41],
+});
+
+// Custom icon for selected marker (green)
+const selectedIcon = L.icon({
+  iconUrl: "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-green.png",
+  shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
+  iconSize: [25, 41],
+  iconAnchor: [12, 41],
+  popupAnchor: [1, -34],
+  tooltipAnchor: [16, -28],
+  shadowSize: [41, 41],
+});
 
 interface OfficeMapProps {
   offices: Office[];
@@ -17,76 +35,23 @@ interface OfficeMapProps {
   onMarkerClick: (office: Office) => void;
 }
 
-const defaultCenter = { lat: 20, lng: 0 };
+const defaultCenter: [number, number] = [20, 0];
 const defaultZoom = 2;
 
+// Component to handle map view changes when selected office changes
 function MapController({ selectedOffice }: { selectedOffice: Office | null }) {
   const map = useMap();
-  const prevOfficeRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (selectedOffice && map && prevOfficeRef.current !== selectedOffice.id) {
-      prevOfficeRef.current = selectedOffice.id;
-      map.panTo({ lat: selectedOffice.lat, lng: selectedOffice.lng });
-      setTimeout(() => {
-        map.setZoom(15);
-      }, 300);
-    } else if (!selectedOffice && map && prevOfficeRef.current !== null) {
-      prevOfficeRef.current = null;
+    if (selectedOffice) {
+      // Smoothly fly to the selected office
+      map.flyTo([selectedOffice.lat, selectedOffice.lng], 15, {
+        duration: 1.5, // 1.5 seconds animation
+      });
     }
   }, [selectedOffice, map]);
 
   return null;
-}
-
-function OfficeMarkers({
-  offices,
-  selectedOffice,
-  onMarkerClick,
-}: OfficeMapProps) {
-  return (
-    <>
-      {offices.map((office) => {
-        const isSelected = selectedOffice?.id === office.id;
-        return (
-          <React.Fragment key={office.id}>
-            <AdvancedMarker
-              position={{ lat: office.lat, lng: office.lng }}
-              onClick={() => onMarkerClick(office)}
-              title={office.name}
-            >
-              <Pin
-                background={isSelected ? "#16a34a" : "#dc2626"}
-                glyphColor={isSelected ? "#ffffff" : "#ffffff"}
-                borderColor={isSelected ? "#15803d" : "#991b1b"}
-                scale={isSelected ? 1.3 : 1}
-              />
-            </AdvancedMarker>
-
-            {isSelected && (
-              <InfoWindow
-                position={{ lat: office.lat, lng: office.lng }}
-                pixelOffset={[0, -40]}
-                onCloseClick={() => onMarkerClick(office)}
-              >
-                <div className="p-1">
-                  <p className="font-semibold text-sm text-gray-900">
-                    {office.name}
-                  </p>
-                  <p className="text-xs text-gray-600">
-                    {office.city}, {office.country}
-                  </p>
-                  <p className="text-xs text-gray-500 mt-1">
-                    {office.address}
-                  </p>
-                </div>
-              </InfoWindow>
-            )}
-          </React.Fragment>
-        );
-      })}
-    </>
-  );
 }
 
 export default function OfficeMap({
@@ -95,25 +60,49 @@ export default function OfficeMap({
   onMarkerClick,
 }: OfficeMapProps) {
   return (
-    <APIProvider apiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY ?? ""}>
-      <Map
-        defaultCenter={defaultCenter}
-        defaultZoom={defaultZoom}
-        mapId="office-locator-map"
-        gestureHandling="greedy"
-        disableDefaultUI={false}
-        streetViewControl={false}
-        mapTypeControl={false}
-        fullscreenControl={false}
-        style={{ width: "100%", height: "100%" }}
+    <div className="h-full w-full relative z-0">
+      <MapContainer
+        center={defaultCenter}
+        zoom={defaultZoom}
+        style={{ height: "100%", width: "100%" }}
+        scrollWheelZoom={true}
       >
-        <MapController selectedOffice={selectedOffice} />
-        <OfficeMarkers
-          offices={offices}
-          selectedOffice={selectedOffice}
-          onMarkerClick={onMarkerClick}
+        {/* OpenStreetMap light-themed tiles (CartoDB Voyager) */}
+        <TileLayer
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+          url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
         />
-      </Map>
-    </APIProvider>
+
+        <MapController selectedOffice={selectedOffice} />
+
+        {offices.map((office) => {
+          const isSelected = selectedOffice?.id === office.id;
+          return (
+            <Marker
+              key={office.id}
+              position={[office.lat, office.lng]}
+              icon={isSelected ? selectedIcon : defaultIcon}
+              eventHandlers={{
+                click: () => onMarkerClick(office),
+              }}
+            >
+              <Popup className="office-popup">
+                <div className="p-1 min-w-[200px]">
+                  <p className="font-semibold text-sm text-gray-900 m-0 leading-tight">
+                    {office.name}
+                  </p>
+                  <p className="text-xs text-gray-600 m-0 mt-1 leading-tight">
+                    {office.city}, {office.country}
+                  </p>
+                  <p className="text-xs text-gray-500 mt-2 m-0 leading-snug">
+                    {office.address}
+                  </p>
+                </div>
+              </Popup>
+            </Marker>
+          );
+        })}
+      </MapContainer>
+    </div>
   );
 }

@@ -125,24 +125,32 @@
   }
 }
 
-/* Remove default Google Maps InfoWindow whitespace */
-.gm-style-iw-c {
+/* Remove default Leaflet Popup whitespace */
+.leaflet-popup-content-wrapper {
   padding: 0 !important;
+  overflow: hidden;
+  border-radius: 8px;
 }
-.gm-style-iw-d {
-  overflow: hidden !important;
-  padding: 0 !important;
-}
-.gm-style-iw-tc {
-  display: none;
-}
-.gm-style-iw-chr {
-  position: absolute !important;
-  top: 0 !important;
-  right: 0 !important;
-  z-index: 1;
-}
-.gm-style-iw-ch {
-  padding: 0 !important;
+.leaflet-popup-content {
   margin: 0 !important;
+  width: auto !important;
+}
+.leaflet-popup-close-button {
+  top: 4px !important;
+  right: 4px !important;
+  color: #666 !important;
+  z-index: 10;
+}
+
+.leaflet-popup-content {
+  padding: 0.5rem;
+}
+
+.leaflet-popup-content p {
+  margin: 0.2rem !important;
+}
+
+/* Tint the map tiles to a custom green theme */
+.leaflet-layer {
+  filter: sepia(0.2) hue-rotate(80deg) saturate(1.8) brightness(0.95);
 }

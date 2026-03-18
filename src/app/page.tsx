@@ -1,11 +1,23 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
-import OfficeMap from "@/components/OfficeMap";
+import dynamic from "next/dynamic";
 import OfficeSidebar from "@/components/OfficeSidebar";
 import { offices, findNearestOffice } from "@/data/offices";
 import type { Office } from "@/data/offices";
 
+// Leaflet requires window object, so we must dynamically import it
+const OfficeMap = dynamic(() => import("@/components/OfficeMap"), {
+  ssr: false,
+  loading: () => (
+    <div className="flex h-full w-full items-center justify-center bg-muted">
+      <div className="flex flex-col items-center gap-3">
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+        <p className="text-sm text-muted-foreground">Loading map…</p>
+      </div>
+    </div>
+  ),
+});
 export default function HomePage() {
   const [selectedOffice, setSelectedOffice] = useState<Office | null>(null);
   const [nearestOffice, setNearestOffice] = useState<Office | null>(null);

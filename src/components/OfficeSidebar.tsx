@@ -38,7 +38,7 @@ function OfficeCard({
     >
       <button
         onClick={onClick}
-        className="text-left w-full group"
+        className="text-left w-full group cursor-pointer"
         type="button"
       >
         <h3
@@ -126,7 +126,7 @@ export default function OfficeSidebar({
             <div className="flex items-center gap-3">
               <button
                 onClick={onShowNearest}
-                className="text-xs font-medium text-green-700 hover:text-green-900 underline underline-offset-2 transition-colors"
+                className="text-xs font-medium text-green-700 hover:text-green-900 underline underline-offset-2 transition-colors cursor-pointer"
                 type="button"
               >
                 Show on map →
@@ -135,7 +135,7 @@ export default function OfficeSidebar({
                 href={`https://www.google.com/maps/dir/?api=1&destination=${nearestOffice.lat},${nearestOffice.lng}&travelmode=driving`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-xs font-medium text-blue-600 hover:text-blue-800 underline underline-offset-2 transition-colors"
+                className="text-xs font-medium text-blue-600 hover:text-blue-800 underline underline-offset-2 transition-colors cursor-pointer"
               >
                 Drive to office →
               </a>
