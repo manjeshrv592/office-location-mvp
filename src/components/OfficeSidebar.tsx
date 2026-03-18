@@ -100,6 +100,23 @@ export default function OfficeSidebar({
   const officesByCountry = getOfficesByCountry();
   const countries = Object.keys(officesByCountry).sort();
 
+  const [openItem, setOpenItem] = React.useState<string | undefined>(undefined);
+
+  // Automatically open the accordion for the selected office's country and scroll to it
+  React.useEffect(() => {
+    if (selectedOffice) {
+      setOpenItem(selectedOffice.country);
+      
+      // Delay slightly to allow the accordion to open before scrolling
+      setTimeout(() => {
+        const element = document.getElementById(`accordion-country-${selectedOffice.country}`);
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 100);
+    }
+  }, [selectedOffice]);
+
   return (
     <div className="flex flex-col h-full">
       {/* Nearest Office Banner */}
@@ -161,10 +178,16 @@ export default function OfficeSidebar({
       </div>
 
       {/* Accordion List */}
-      <div className="flex-1 overflow-y-auto p-4">
-        <Accordion type="multiple" className="w-full">
+      <div className="flex-1 overflow-y-auto p-4 scroll-smooth">
+        <Accordion 
+          type="single" 
+          collapsible
+          className="w-full"
+          value={openItem}
+          onValueChange={setOpenItem}
+        >
           {countries.map((country) => (
-            <AccordionItem key={country} value={country}>
+            <AccordionItem key={country} value={country} id={`accordion-country-${country}`}>
               <AccordionTrigger className="text-base font-semibold px-2 hover:no-underline">
                 <div className="flex items-center gap-2">
                   <span>{country}</span>
